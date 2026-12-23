@@ -349,6 +349,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
 
   function uid(p){ return (p||"id") + "_" + Math.random().toString(36).slice(2,9); }
   function money(n){ return new Intl.NumberFormat("en-US").format(Math.round(Number(n)||0)) + " ج.م"; }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
 
   var DEFAULTS = {
     brand: {
@@ -570,7 +571,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
       var main = document.createElement("div"); main.className = "cl-main";
       var h = document.createElement("h3"); h.textContent = p.name;
       var meta = document.createElement("div"); meta.className = "cl-meta";
-      meta.textContent = (l.size ? "مقاس " + l.size + " · " : "") + money(p.price) + " × " + l.qty;
+      meta.innerHTML = money(p.price) + " × " + l.qty + (l.size ? ' · مقاس <bdi>' + esc(l.size) + '</bdi>' : "");
       main.appendChild(h); main.appendChild(meta);
       var q = document.createElement("div"); q.className = "qty";
       var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label","أنقص");
