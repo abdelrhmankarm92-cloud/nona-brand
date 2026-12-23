@@ -571,7 +571,8 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
       var main = document.createElement("div"); main.className = "cl-main";
       var h = document.createElement("h3"); h.textContent = p.name;
       var meta = document.createElement("div"); meta.className = "cl-meta";
-      meta.innerHTML = money(p.price) + " × " + l.qty + (l.size ? ' · مقاس <bdi>' + esc(l.size) + '</bdi>' : "");
+      if(l.size){ var mSize = document.createElement("div"); mSize.textContent = "مقاس " + l.size; meta.appendChild(mSize); }
+      var mPrice = document.createElement("div"); mPrice.textContent = money(p.price) + " × " + l.qty; meta.appendChild(mPrice);
       main.appendChild(h); main.appendChild(meta);
       var q = document.createElement("div"); q.className = "qty";
       var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label","أنقص");
