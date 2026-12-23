@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#f7efe8">
 <meta name="description" content="نونا براند - عبايات وفساتين محتشمة بتفصيل هادي. اطلبي على واتساب.">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -220,6 +221,16 @@ img{max-width:100%;display:block}
 }
 .toast.show{opacity:1;transform:none}
 footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10px;font-weight:300}
+
+/* logo + dashboard link + customer fields */
+.brand-logo{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;object-fit:cover;display:block;
+  border:2px solid #fff;box-shadow:0 10px 26px rgba(120,90,80,.16);background:var(--paper)}
+footer .foot-dash{display:inline-block;margin-top:8px;font-size:12px;color:var(--ink-soft);opacity:.8;
+  text-decoration:underline;text-underline-offset:3px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 2px}
+.who .field{margin:0}
+.who input{width:100%}
+@media (max-width:430px){.who{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -227,7 +238,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
 
 <header class="hero">
   <div class="wrap">
-    <div class="brand-mark" id="brandMark">ن</div>
+    <img class="brand-logo" id="brandMark" src="logo.jpg" alt="نونا براند" width="76" height="76">
     <h1 class="brand-name" id="brandName">نونا براند</h1>
     <p class="brand-tagline" id="brandTagline">عبايات وفساتين محتشمة بتفصيل هادي</p>
     <a class="btn btn-wa" id="headerWa" href="#" target="_blank" rel="noopener">
@@ -250,7 +261,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
   <p class="empty" id="gridEmpty" hidden>مفيش منتجات في القسم ده لسه.</p>
 </main>
 
-<footer>نونا براند · الطلبات كلها على واتساب</footer>
+<footer>نونا براند · الطلبات كلها على واتساب<br><a class="foot-dash" href="dashboard.html">لوحة المالك</a></footer>
 
 <div class="cartbar" id="cartbar" hidden>
   <div class="cartbar-inner">
@@ -269,6 +280,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
       <button class="icon-btn" id="closeCart" aria-label="إغلاق">✕</button>
     </div>
     <div id="cartLines"></div>
+    <div class="who">
+      <div class="field"><label for="cName">اسمك</label><input id="cName" type="text" autocomplete="name" placeholder="الاسم"></div>
+      <div class="field"><label for="cPhone">الموبايل</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
     <div class="total-row"><span>الإجمالي</span><span id="sheetTotal">0 ج.م</span></div>
     <button class="btn btn-rose btn-block" id="orderWa">أكملي الطلب على واتساب</button>
     <p class="note">هيتفتح واتساب برسالة فيها طلبك كامل — ابعتيها وبس.</p>
@@ -341,6 +356,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
 </div>
 
 <div class="toast" id="toast"></div>
+<script src="fb-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   "use strict";
@@ -355,7 +374,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
     brand: {
       name: "نونا براند",
       tagline: "عبايات وفساتين محتشمة بتفصيل هادي",
-      whatsapp: "201286656319"
+      whatsapp: "201284222879"
     },
     categories: [
       { id: "abayas",  name: "عبايات" },
@@ -391,6 +410,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
       if(!raw) return JSON.parse(JSON.stringify(DEFAULTS));
       var d = JSON.parse(raw);
       if(!d || !d.brand || !Array.isArray(d.categories) || !Array.isArray(d.products)) return JSON.parse(JSON.stringify(DEFAULTS));
+      // ترحيل: الرقم القديم اللي اتخزن على أجهزة كتير
+      if(d.brand && String(d.brand.whatsapp).replace(/[^0-9]/g, "") === "201286656319"){
+        d.brand.whatsapp = "201284222879";
+      }
       return d;
     } catch(e){ return JSON.parse(JSON.stringify(DEFAULTS)); }
   }
@@ -433,7 +456,6 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
     document.title = b.name;
     $("brandName").textContent = b.name;
     $("brandTagline").textContent = b.tagline;
-    $("brandMark").textContent = (b.name || "ن").trim().charAt(0);
     $("headerWa").href = waLink(brandWaText());
   }
 
@@ -595,6 +617,9 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
       part += " — " + l.qty + " × " + money(p.price);
       lines.push(part);
     });
+    var who = readWho();
+    if(who.name) lines.push("الاسم: " + who.name);
+    if(who.phone) lines.push("الموبايل: " + who.phone);
     lines.push("الإجمالي: " + money(cartTotal()));
     return lines.join("\n");
   }
@@ -788,12 +813,112 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
         if(!d || !d.brand || !Array.isArray(d.categories) || !Array.isArray(d.products)) throw new Error("bad");
         state.data = d; state.cat = "all"; state.cart = [];
         saveData(); saveCart();
-        renderBrand(); renderCats(); renderGrid(); renderCart();
+        initFb();
+  var who0 = savedWho();
+  if($("cName")) $("cName").value = who0.name;
+  if($("cPhone")) $("cPhone").value = who0.phone;
+
+  renderBrand(); renderCats(); renderGrid(); renderCart();
         fillBrandInputs(); renderCatList(); fillCatSelect(); renderProdList(); resetProduct();
         toast("تم الاستيراد");
       } catch(e){ toast("الملف مش صالح"); }
     };
     r.readAsText(file);
+  }
+
+  /* ---------- orders -> Firestore ---------- */
+  var WHO_KEY = "nona_brand_who_v1";
+  var db = null;
+
+  function initFb(){
+    try {
+      if(!window.firebase || !window.NONA_FB) return;
+      var cfg = window.NONA_FB;
+      if(!cfg.projectId || cfg.projectId === "PLACEHOLDER") return;
+      if(!firebase.apps.length) firebase.initializeApp(cfg);
+      db = firebase.firestore();
+    } catch(e){ console.warn("[nona] firebase init failed", e); db = null; }
+  }
+
+  function savedWho(){
+    try {
+      var d = JSON.parse(localStorage.getItem(WHO_KEY) || "{}");
+      return { name: d.name || "", phone: d.phone || "" };
+    } catch(e){ return { name: "", phone: "" }; }
+  }
+  function readWho(){
+    var o = savedWho();
+    if($("cName") && $("cName").value.trim()) o.name = $("cName").value.trim();
+    if($("cPhone") && $("cPhone").value.trim()) o.phone = $("cPhone").value.trim();
+    return o;
+  }
+  function saveWho(){
+    try {
+      localStorage.setItem(WHO_KEY, JSON.stringify({
+        name: ($("cName") ? $("cName").value.trim() : ""),
+        phone: ($("cPhone") ? $("cPhone").value.trim() : "")
+      }));
+    } catch(e){}
+  }
+
+  function buildOrder(){
+    var who = readWho();
+    var items = state.cart.map(function(l){
+      var p = findProduct(l.id) || {};
+      return {
+        id: l.id,
+        name: p.name || "",
+        size: l.size || "",
+        qty: Number(l.qty) || 0,
+        price: Number(p.price) || 0
+      };
+    });
+    var order = {
+      customerName: who.name,
+      customerPhone: who.phone,
+      items: items,
+      itemCount: cartCount(),
+      total: cartTotal(),
+      currency: "EGP",
+      status: "بانتظار التأكيد",
+      ts: Date.now(),
+      page: location.href
+    };
+    try { order.createdAt = firebase.firestore.FieldValue.serverTimestamp(); } catch(e){}
+    return order;
+  }
+
+  var LAST_KEY = "nona_brand_last_order_v1";
+  function cartSig(){
+    var parts = state.cart.map(function(l){
+      return l.id + "|" + (l.size || "") + "|" + l.qty;
+    }).sort();
+    return parts.join(",") + "#" + cartTotal();
+  }
+  function recentlySubmitted(sig){
+    try {
+      var d = JSON.parse(localStorage.getItem(LAST_KEY) || "{}");
+      return d.sig === sig && (Date.now() - (Number(d.at) || 0)) < 120000;
+    } catch(e){ return false; }
+  }
+  function markSubmitted(sig){
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ sig: sig, at: Date.now() })); } catch(e){}
+  }
+
+  function saveOrder(order){
+    if(!db) return null;
+    try {
+      return db.collection("orders").add(order).then(function(ref){
+        console.log("[nona] order saved", ref.id);
+        return ref.id;
+      }).catch(function(e){
+        console.warn("[nona] order not saved:", (e && e.code) || "", (e && e.message) || e);
+        return null;
+      });
+    } catch(e){
+      console.warn("[nona] order not saved:", e && e.message);
+      return null;
+    }
   }
 
   /* ---------- wiring ---------- */
@@ -824,7 +949,17 @@ footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:30px 0 10p
   $("orderWa").addEventListener("click", function(){
     if(!state.cart.length) return;
     if(!waNumber()){ toast("ضيفي رقم واتساب من الإدارة الأول"); return; }
-    window.open(waLink(orderMessage()), "_blank", "noopener");
+    var msg = orderMessage();
+    var sig = cartSig();
+    // بنسجل الطلب مرة واحدة بس لكل سلة — الضغط مرتين مش بيعمل طلبين
+    if(!recentlySubmitted(sig)){
+      saveWho();
+      // بنسجل الطلب الأول (لو فشل، الواتساب بيفتح برضه — مفيش بيعة بتضيع)
+      var writing = db ? saveOrder(buildOrder()) : null;
+      if(writing && writing.catch) writing.catch(function(){});
+      markSubmitted(sig);
+    }
+    window.open(waLink(msg), "_blank", "noopener");
   });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeCart(); } });
 

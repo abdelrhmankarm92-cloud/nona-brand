@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة المالك · نونا براند</title>
+<meta name="theme-color" content="#f7efe8">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#faf5f0;
+  --cream-2:#f3e9e1;
+  --paper:#fffdfa;
+  --rose:#c1858a;
+  --rose-deep:#a96b72;
+  --rose-soft:#f0dcd9;
+  --ink:#3b3230;
+  --ink-soft:#7d6f6a;
+  --line:#e8dcd3;
+  --green:#6d8f74;
+  --green-soft:#e4efe6;
+  --shadow:0 10px 30px rgba(120,90,80,.08);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);color:var(--ink);
+  font-family:"Tajawal","IBM Plex Sans Arabic",system-ui,sans-serif;
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  padding-bottom:40px;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+[hidden]{display:none !important}
+
+/* ---------- login ---------- */
+.auth{min-height:100vh;display:grid;place-items:center;padding:26px 16px;
+  background:radial-gradient(120% 80% at 80% -10%, #f6e3e0 0%, rgba(246,227,224,0) 60%), var(--cream);}
+.auth-card{width:100%;max-width:380px;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 22px 22px;text-align:center}
+.auth-logo{width:78px;height:78px;border-radius:50%;object-fit:cover;margin:0 auto 12px;
+  border:2px solid #fff;box-shadow:0 10px 24px rgba(120,90,80,.16)}
+.auth-card h1{font-size:20px;margin:0 0 2px;font-weight:700}
+.auth-card .sub{margin:0 0 18px;color:var(--ink-soft);font-size:13.5px}
+.fld{text-align:right;margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:5px}
+.fld input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;
+  background:#fff;font-family:inherit;font-size:15px;color:var(--ink)}
+.fld input:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
+.primary{width:100%;padding:13px 18px;border-radius:999px;background:var(--rose);color:#fff;
+  font-weight:700;font-size:15.5px;box-shadow:0 8px 18px rgba(193,133,138,.32)}
+.primary:disabled{opacity:.6}
+.link{display:inline-block;margin-top:14px;font-size:13px;color:var(--rose-deep);text-decoration:underline;text-underline-offset:3px}
+.msg{margin:12px 0 0;font-size:13px;min-height:18px}
+.msg.err{color:#b4483f}
+.msg.ok{color:var(--green)}
+.setup{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;text-align:right}
+.setup h2{font-size:14px;margin:0 0 10px}
+
+/* ---------- shell ---------- */
+.topbar{position:sticky;top:0;z-index:9;background:rgba(250,245,240,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:760px;margin:0 auto}
+.topbar img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--rose-soft)}
+.topbar h1{font-size:16px;margin:0;line-height:1.3}
+.topbar .who{font-size:11.5px;color:var(--ink-soft);line-height:1.3}
+.topbar .spacer{flex:1}
+.ghost{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;background:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi span{display:block;font-size:12px;color:var(--ink-soft)}
+.kpi strong{display:block;font-size:20px;font-weight:700;margin-top:2px}
+.kpi.alert strong{color:var(--rose-deep)}
+.hint{font-size:12px;color:var(--ink-soft);margin:0 2px 4px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 15px;margin:14px 0}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bar .col{width:100%;border-radius:8px 8px 4px 4px;background:var(--rose-soft);min-height:3px;transition:height .3s}
+.bar.has .col{background:linear-gradient(180deg,var(--rose) 0%, var(--rose-deep) 100%)}
+.bar .d{font-size:10px;color:var(--ink-soft)}
+.best{margin:0;padding:0;list-style:none}
+.best li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.best li:last-child{border-bottom:0}
+.best .q{color:var(--ink-soft);font-size:12.5px;white-space:nowrap}
+.orders-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.orders-head h3{margin:0;flex:1;min-width:90px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px}
+.chip-btn.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.order{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}
+.order.sold{background:#fcfdfb}
+.order.canceled{opacity:.62}
+.o-top{display:flex;align-items:baseline;gap:8px}
+.o-who{flex:1;min-width:0}
+.o-who b{font-size:14.5px}
+.o-phone{display:block;font-size:12.5px;color:var(--ink-soft);direction:ltr;text-align:right;unicode-bidi:embed}
+.o-total{font-weight:700;font-size:15px;white-space:nowrap}
+.o-items{font-size:13px;color:var(--ink-soft);margin:6px 0 8px;line-height:1.6}
+.o-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft)}
+.badge{border-radius:999px;padding:3px 9px;font-size:11.5px;background:var(--rose-soft);color:var(--rose-deep)}
+.badge.sold{background:var(--green-soft);color:#4f7357}
+.badge.canceled{background:#efeae6;color:#8a7d76}
+.mini{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;background:#fff}
+.mini.go{border-color:var(--rose);color:var(--rose-deep)}
+.mini.danger{color:#b4483f;border-color:#eed6d3}
+.o-foot .sp{flex:1}
+.empty{text-align:center;color:var(--ink-soft);font-size:13.5px;padding:18px 0}
+.foot{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:18px}
+.foot a{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:560px){ .kpis{grid-template-columns:repeat(4,1fr)} }
+</style>
+</head>
+<body>
+
+<!-- login -->
+<div class="auth" id="authView">
+  <div class="auth-card">
+    <img class="auth-logo" src="logo.jpg" alt="نونا براند">
+    <h1>لوحة المالك</h1>
+    <p class="sub">طلبات نونا براند والمبيعات</p>
+    <form id="loginForm" autocomplete="on">
+      <div class="fld"><label for="email">الإيميل</label>
+        <input id="email" type="email" dir="ltr" autocomplete="username" required></div>
+      <div class="fld"><label for="pass">كلمة السر</label>
+        <input id="pass" type="password" dir="ltr" autocomplete="current-password" required></div>
+      <button class="primary" type="submit" id="loginBtn">دخول</button>
+      <p class="msg" id="loginMsg"></p>
+    </form>
+    <button class="link" id="forgot" type="button">نسيتِ كلمة السر؟</button>
+
+    <div class="setup" id="setupBox" hidden>
+      <h2>أول مرة · إنشاء حساب المالك</h2>
+      <div class="fld"><label for="sEmail">الإيميل</label>
+        <input id="sEmail" type="email" dir="ltr" autocomplete="off"></div>
+      <div class="fld"><label for="sPass">كلمة السر</label>
+        <input id="sPass" type="password" dir="ltr" autocomplete="new-password"></div>
+      <button class="primary" id="createOwner" type="button">إنشاء الحساب</button>
+      <p class="msg" id="setupMsg"></p>
+    </div>
+  </div>
+</div>
+
+<!-- app -->
+<div id="appView" hidden>
+  <div class="topbar">
+    <div class="topbar-in">
+      <img src="logo.jpg" alt="">
+      <div>
+        <h1>نونا براند</h1>
+        <div class="who" id="userEmail"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="ghost" id="refresh" type="button">تحديث</button>
+      <button class="ghost" id="logout" type="button">خروج</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="kpis">
+      <div class="kpi alert"><span>طلبات جديدة</span><strong id="kPending">0</strong></div>
+      <div class="kpi"><span>مبيعات النهاردة</span><strong id="kTodayRev">0</strong></div>
+      <div class="kpi"><span>مبيعات الشهر</span><strong id="kMonthRev">0</strong></div>
+      <div class="kpi"><span>تم البيع</span><strong id="kSold">0</strong></div>
+    </section>
+    <p class="hint">المبيعات بتتحسب من الطلبات اللي تأكدي بيعها بس — مش من كل ضغطة على واتساب.</p>
+
+    <section class="card">
+      <h3>مبيعات آخر ١٤ يوم</h3>
+      <div class="bars" id="bars"></div>
+    </section>
+
+    <section class="card">
+      <h3>الأكثر مبيعًا</h3>
+      <ol class="best" id="best"></ol>
+    </section>
+
+    <section class="card">
+      <div class="orders-head">
+        <h3>الطلبات</h3>
+        <div class="chips" id="chips">
+          <button class="chip-btn on" data-filter="all" type="button">الكل</button>
+          <button class="chip-btn" data-filter="pending" type="button">بانتظار التأكيد</button>
+          <button class="chip-btn" data-filter="sold" type="button">تم البيع</button>
+          <button class="chip-btn" data-filter="canceled" type="button">ملغي</button>
+        </div>
+      </div>
+      <div id="orders"></div>
+    </section>
+
+    <p class="foot"><a href="./">الرجوع للمتجر</a></p>
+  </div>
+</div>
+
+<script src="fb-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var PENDING = "بانتظار التأكيد";
+  var SOLD = "تم البيع";
+  var CANCELED = "ملغي";
+  var orders = [];
+  var filter = "all";
+  var db = null, auth = null;
+
+  function money(n){ return new Intl.NumberFormat("en-US").format(Math.round(Number(n) || 0)) + " ج.م"; }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+  function dayKey(d){ return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function fmtDate(ms){
+    try {
+      return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+      }).format(new Date(ms));
+    } catch(e){ return new Date(ms).toLocaleString(); }
+  }
+  function waPhone(raw){
+    var n = String(raw || "").replace(/[^0-9]/g, "");
+    if(!n) return "";
+    if(n.indexOf("00") === 0) n = n.slice(2);
+    if(n.charAt(0) === "0") n = "20" + n.slice(1);
+    return n;
+  }
+  function statusOf(o){
+    if(o.status === SOLD) return SOLD;
+    if(o.status === CANCELED) return CANCELED;
+    return PENDING;
+  }
+  function setMsg(id, text, cls){
+    var m = $(id);
+    m.textContent = text || "";
+    m.className = "msg" + (cls ? " " + cls : "");
+  }
+
+  function authError(e){
+    var c = (e && e.code) || "";
+    if(c.indexOf("invalid-email") > -1) return "الإيميل مش مظبوط.";
+    if(c.indexOf("user-not-found") > -1 || c.indexOf("wrong-password") > -1 || c.indexOf("invalid-credential") > -1)
+      return "الإيميل أو كلمة السر غلط.";
+    if(c.indexOf("too-many-requests") > -1) return "محاولات كتير — استني شوية وجربي تاني.";
+    if(c.indexOf("network") > -1) return "مفيش نت — جربي تاني.";
+    if(c.indexOf("email-already-in-use") > -1) return "الإيميل ده مستخدم بالفعل.";
+    if(c.indexOf("weak-password") > -1) return "كلمة السر قصيرة (٦ حروف على الأقل).";
+    return "مش قادر: " + (e && e.message ? e.message : "خطأ غير معروف");
+  }
+
+  function boot(){
+    if(!window.firebase || !window.NONA_FB || !window.NONA_FB.projectId || window.NONA_FB.projectId === "PLACEHOLDER"){
+      setMsg("loginMsg", "إعدادات Firebase لسه مش متظبطة.", "err");
+      return;
+    }
+    if(!firebase.apps.length) firebase.initializeApp(window.NONA_FB);
+    auth = firebase.auth();
+    db = firebase.firestore();
+
+    if(/[?&]setup=1/.test(location.search)) $("setupBox").hidden = false;
+
+    auth.onAuthStateChanged(function(user){
+      if(user){
+        $("authView").hidden = true;
+        $("appView").hidden = false;
+        $("userEmail").textContent = user.email || "";
+        loadOrders();
+      } else {
+        $("appView").hidden = true;
+        $("authView").hidden = false;
+      }
+    });
+  }
+
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!auth) return;
+    var email = $("email").value.trim();
+    var pass = $("pass").value;
+    if(!email || !pass){ setMsg("loginMsg", "اكتبي الإيميل وكلمة السر.", "err"); return; }
+    $("loginBtn").disabled = true;
+    setMsg("loginMsg", "بيدخل…");
+    auth.signInWithEmailAndPassword(email, pass).then(function(){
+      setMsg("loginMsg", "");
+      $("pass").value = "";
+    }).catch(function(err){
+      setMsg("loginMsg", authError(err), "err");
+    }).then(function(){ $("loginBtn").disabled = false; });
+  });
+
+  $("forgot").addEventListener("click", function(){
+    if(!auth) return;
+    var email = $("email").value.trim() || $("sEmail").value.trim();
+    if(!email){ setMsg("loginMsg", "اكتبي الإيميل الأول، وبعدها اضغطي «نسيتِ كلمة السر».", "err"); return; }
+    auth.sendPasswordResetEmail(email).then(function(){
+      setMsg("loginMsg", "بعتنالك لينك على الإيميل تغيّري منه كلمة السر.", "ok");
+    }).catch(function(err){ setMsg("loginMsg", authError(err), "err"); });
+  });
+
+  $("createOwner").addEventListener("click", function(){
+    if(!auth) return;
+    var email = $("sEmail").value.trim();
+    var pass = $("sPass").value;
+    if(!email || !pass){ setMsg("setupMsg", "اكتبي الإيميل وكلمة السر.", "err"); return; }
+    $("createOwner").disabled = true;
+    setMsg("setupMsg", "بيعمل الحساب…");
+    auth.createUserWithEmailAndPassword(email, pass).then(function(cred){
+      setMsg("setupMsg", "الحساب اتعمل. سجّلي دخول.", "ok");
+      $("sPass").value = "";
+      $("email").value = email;
+    }).catch(function(err){
+      setMsg("setupMsg", authError(err), "err");
+    }).then(function(){ $("createOwner").disabled = false; });
+  });
+
+  $("logout").addEventListener("click", function(){ if(auth) auth.signOut(); });
+  $("refresh").addEventListener("click", function(){ loadOrders(); });
+
+  $("chips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-filter]");
+    if(!b) return;
+    filter = b.getAttribute("data-filter");
+    Array.prototype.forEach.call($("chips").children, function(c){ c.classList.toggle("on", c === b); });
+    renderOrders();
+  });
+
+  function loadOrders(){
+    if(!db) return;
+    $("orders").innerHTML = '<p class="empty">بيحمّل…</p>';
+    db.collection("orders").orderBy("ts", "desc").limit(500).get().then(function(snap){
+      orders = [];
+      snap.forEach(function(doc){
+        var d = doc.data() || {};
+        orders.push({
+          id: doc.id,
+          ts: Number(d.ts) || (d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : Date.now()),
+          name: d.customerName || "",
+          phone: d.customerPhone || "",
+          items: Array.isArray(d.items) ? d.items : [],
+          total: Number(d.total) || 0,
+          status: d.status || PENDING
+        });
+      });
+      render();
+    }).catch(function(e){
+      console.warn(e);
+      $("orders").innerHTML = '<p class="empty">مش قادر أقرأ الطلبات: ' + esc((e && e.code) || (e && e.message) || "") + "</p>";
+    });
+  }
+
+  function render(){ renderKpis(); renderBars(); renderBest(); renderOrders(); }
+
+  function renderKpis(){
+    var now = new Date();
+    var today = dayKey(now);
+    var month = now.getFullYear() + "-" + (now.getMonth() + 1);
+    var pending = 0, todayRev = 0, monthRev = 0, soldCount = 0;
+    orders.forEach(function(o){
+      var st = statusOf(o);
+      if(st === PENDING) pending++;
+      if(st !== SOLD) return;
+      soldCount++;
+      var k = dayKey(new Date(o.ts));
+      if(k === today) todayRev += o.total;
+      if(k.indexOf(month + "-") === 0) monthRev += o.total;
+    });
+    $("kPending").textContent = pending;
+    $("kTodayRev").textContent = money(todayRev);
+    $("kMonthRev").textContent = money(monthRev);
+    $("kSold").textContent = soldCount;
+  }
+
+  function renderBars(){
+    var box = $("bars");
+    box.innerHTML = "";
+    var days = [];
+    var base = new Date();
+    base.setHours(0,0,0,0);
+    for(var i = 13; i >= 0; i--){
+      var d = new Date(base.getTime() - i * 86400000);
+      days.push({ key: dayKey(d), label: String(d.getDate()), rev: 0, n: 0 });
+    }
+    var idx = {};
+    days.forEach(function(d){ idx[d.key] = d; });
+    orders.forEach(function(o){
+      if(statusOf(o) !== SOLD) return;
+      var k = dayKey(new Date(o.ts));
+      if(idx[k]){ idx[k].rev += o.total; idx[k].n++; }
+    });
+    var max = 0;
+    days.forEach(function(d){ if(d.rev > max) max = d.rev; });
+    days.forEach(function(d){
+      var wrap = document.createElement("div");
+      wrap.className = "bar" + (d.rev > 0 ? " has" : "");
+      wrap.title = d.key + " · " + d.n + " بيعة · " + money(d.rev);
+      var col = document.createElement("div");
+      col.className = "col";
+      col.style.height = (max > 0 ? Math.max(3, Math.round(d.rev / max * 100)) : 3) + "%";
+      var lab = document.createElement("div");
+      lab.className = "d";
+      lab.textContent = d.label;
+      wrap.appendChild(col); wrap.appendChild(lab);
+      box.appendChild(wrap);
+    });
+  }
+
+  function renderBest(){
+    var map = {};
+    orders.forEach(function(o){
+      if(statusOf(o) !== SOLD) return;
+      o.items.forEach(function(it){
+        var name = it.name || "منتج";
+        var key = name + "|" + (it.size || "");
+        if(!map[key]) map[key] = { name: name, size: it.size || "", qty: 0, rev: 0 };
+        map[key].qty += Number(it.qty) || 0;
+        map[key].rev += (Number(it.qty) || 0) * (Number(it.price) || 0);
+      });
+    });
+    var list = Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(a, b){ return b.qty - a.qty; }).slice(0, 6);
+    var box = $("best");
+    box.innerHTML = "";
+    if(!list.length){ box.innerHTML = '<li class="empty">لسه مفيش مبيعات مؤكدة.</li>'; return; }
+    list.forEach(function(p){
+      var li = document.createElement("li");
+      li.innerHTML = "<span>" + esc(p.name) + (p.size ? ' <small style="color:#7d6f6a">· ' + esc(p.size) + "</small>" : "") +
+        '</span><span class="q">' + p.qty + " × · " + money(p.rev) + "</span>";
+      box.appendChild(li);
+    });
+  }
+
+  function renderOrders(){
+    var box = $("orders");
+    var list = orders.filter(function(o){
+      var st = statusOf(o);
+      if(filter === "pending") return st === PENDING;
+      if(filter === "sold") return st === SOLD;
+      if(filter === "canceled") return st === CANCELED;
+      return true;
+    });
+    if(!list.length){ box.innerHTML = '<p class="empty">مفيش طلبات هنا.</p>'; return; }
+    box.innerHTML = list.map(function(o){
+      var st = statusOf(o);
+      var cls = st === SOLD ? " sold" : (st === CANCELED ? " canceled" : "");
+      var badge = st === SOLD ? " sold" : (st === CANCELED ? " canceled" : "");
+      var items = o.items.map(function(it){
+        return esc(it.name || "") + (it.size ? " " + esc(it.size) : "") + " × " + (Number(it.qty) || 0);
+      }).join(" · ");
+      var ph = waPhone(o.phone);
+      var phoneHtml = o.phone
+        ? '<a class="o-phone" href="https://wa.me/' + esc(ph) + '" target="_blank" rel="noopener">' + esc(o.phone) + "</a>"
+        : '<span class="o-phone">مفيش رقم</span>';
+      var acts = "";
+      if(st === PENDING){
+        acts = '<button class="mini go" data-act="sold" type="button">تم البيع</button>' +
+               '<button class="mini danger" data-act="cancel" type="button">إلغاء</button>';
+      } else if(st === SOLD){
+        acts = '<button class="mini" data-act="unsold" type="button">رجوع للانتظار</button>' +
+               '<button class="mini danger" data-act="delete" type="button">حذف</button>';
+      } else {
+        acts = '<button class="mini" data-act="pending" type="button">رجوع للانتظار</button>' +
+               '<button class="mini danger" data-act="delete" type="button">حذف</button>';
+      }
+      return '<div class="order' + cls + '" data-id="' + esc(o.id) + '">' +
+        '<div class="o-top"><div class="o-who"><b>' + esc(o.name || "بدون اسم") + "</b>" + phoneHtml + "</div>" +
+        '<div class="o-total">' + money(o.total) + "</div></div>" +
+        '<div class="o-items">' + (items || "—") + "</div>" +
+        '<div class="o-foot"><span>' + esc(fmtDate(o.ts)) + "</span>" +
+        '<span class="badge' + badge + '">' + esc(st) + "</span>" +
+        '<span class="sp"></span>' + acts +
+        "</div></div>";
+    }).join("");
+  }
+
+  $("orders").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-act]");
+    if(!btn || !db) return;
+    var card = btn.closest(".order");
+    var id = card && card.getAttribute("data-id");
+    if(!id) return;
+    var act = btn.getAttribute("data-act");
+    var ref = db.collection("orders").doc(id);
+    var done = function(){ loadOrders(); };
+    var fail = function(err){ btn.disabled = false; alert("مش قادر: " + ((err && err.code) || (err && err.message) || "")); };
+    btn.disabled = true;
+    if(act === "sold"){
+      ref.update({ status: SOLD, soldAt: Date.now() }).then(done).catch(fail);
+    } else if(act === "cancel"){
+      if(!confirm("تلغي الطلب ده؟ مش هيتحسب في المبيعات.")){ btn.disabled = false; return; }
+      ref.update({ status: CANCELED, canceledAt: Date.now() }).then(done).catch(fail);
+    } else if(act === "unsold" || act === "pending"){
+      ref.update({ status: PENDING }).then(done).catch(fail);
+    } else if(act === "delete"){
+      if(!confirm("تحذفي الطلب ده نهائي؟")){ btn.disabled = false; return; }
+      ref.delete().then(done).catch(fail);
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

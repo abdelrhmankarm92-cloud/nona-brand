@@ -1,6 +1,7 @@
 /* نونا براند — service worker */
-var CACHE = "nona-brand-v1";
-var ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+var CACHE = "nona-brand-v3";
+var ASSETS = ["./", "./index.html", "./dashboard.html", "./fb-config.js", "./manifest.json",
+              "./logo.jpg", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(
@@ -22,16 +23,16 @@ self.addEventListener("fetch", function(e){
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;
 
-  var isDoc = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  var isDoc = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/dashboard.html");
   if(isDoc){
     // network-first for the app shell
     e.respondWith(
       fetch(req).then(function(res){
         var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put("./index.html", copy); });
+        caches.open(CACHE).then(function(c){ c.put(req, copy); });
         return res;
       }).catch(function(){
-        return caches.match("./index.html").then(function(r){ return r || caches.match("./"); });
+        return caches.match(req).then(function(r){ return r || caches.match("./index.html"); });
       })
     );
     return;
