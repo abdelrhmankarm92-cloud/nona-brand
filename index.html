@@ -722,7 +722,7 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
       }
     }).catch(function(e){
       console.warn("[nona] profile read failed", e && e.code);
-      if(state.pendingUser) showGate("theme"); else showApp();
+      if(state.pendingUser || !state.profile) showGate("theme"); else showApp();
     });
   }
 

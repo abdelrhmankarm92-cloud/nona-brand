@@ -326,6 +326,7 @@ img{max-width:100%;display:block}
   var filter = "all", db = null, auth = null;
   var editing = null, pendingImg = "", chosenSizes = [];
   var ALL_SIZES = ["S","M","L","XL","XXL"];
+  var OWNER_UID = "ITVswdVZDShm7LrMUw1PQWfGJ3A2";
 
   function money(n){ return new Intl.NumberFormat("en-US").format(Math.round(Number(n)||0)) + " ج.م"; }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -395,6 +396,11 @@ img{max-width:100%;display:block}
     auth = firebase.auth(); db = firebase.firestore();
     if(/[?&]setup=1/.test(location.search)) $("setupBox").hidden = false;
     auth.onAuthStateChanged(function(user){
+      if(user && user.uid !== OWNER_UID){
+        auth.signOut();
+        setMsg("loginMsg", "الحساب ده مش حساب صاحبة المحل. سجّلي دخول بحساب المحل.", "err");
+        return;
+      }
       if(user){
         $("authView").hidden = true; $("appView").hidden = false;
         $("userEmail").textContent = user.email || "";
