@@ -229,6 +229,7 @@ img{max-width:100%;display:block}
           <button class="ghost" id="refresh" type="button">تحديث</button>
         </div>
         <div id="orders"></div>
+        <div class="row2"><button class="btn-plain" id="moreOrders" type="button" hidden>شوف الأقدم</button></div>
       </section>
     </section>
 
@@ -284,6 +285,7 @@ img{max-width:100%;display:block}
         <h3>حسابات العملاء</h3>
         <div class="sum" id="custSummary"></div>
         <div id="custList"></div>
+        <div class="row2"><button class="btn-plain" id="moreCustomers" type="button" hidden>شوف الأقدم</button></div>
       </section>
     </section>
 
@@ -437,6 +439,8 @@ img{max-width:100%;display:block}
   });
   $("logout").addEventListener("click", function(){ if(auth) auth.signOut(); });
   $("refresh").addEventListener("click", function(){ loadAll(); });
+  $("moreOrders").addEventListener("click", function(){ orderLimit += 50; loadOrders(); });
+  $("moreCustomers").addEventListener("click", function(){ custLimit += 50; loadCustomers(); });
 
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
     t.addEventListener("click", function(){
@@ -453,10 +457,12 @@ img{max-width:100%;display:block}
   function loadAll(){ loadOrders(); loadProducts(); loadCustomers(); loadSettings(); }
 
   /* ---------- orders ---------- */
+  var orderLimit = 50;
   function loadOrders(){
     if(!db) return;
     $("orders").innerHTML = '<p class="empty">بيحمّل…</p>';
-    db.collection("orders").orderBy("ts", "desc").limit(500).get().then(function(snap){
+    db.collection("orders").orderBy("ts", "desc").limit(orderLimit).get().then(function(snap){
+      $("moreOrders").hidden = snap.size < orderLimit;
       orders = [];
       snap.forEach(function(doc){
         var d = doc.data() || {};
@@ -579,7 +585,7 @@ img{max-width:100%;display:block}
     var act = btn.getAttribute("data-act");
     var ref = db.collection("orders").doc(id);
     var done = function(){ loadOrders(); };
-    var fail = function(err){ btn.disabled = false; alert("مش قادر: " + ((err && err.code) || (err && err.message) || "")); };
+    var fail = function(err){ btn.disabled = false; console.error("[nona] order action failed", err); alert("مش قادر أنفّذ العملية دلوقتي. جرّبي تاني بعد شوية."); };
     btn.disabled = true;
     if(act === "sold"){ ref.update({ status: SOLD, soldAt: Date.now() }).then(done).catch(fail); }
     else if(act === "cancel"){
@@ -618,7 +624,7 @@ img{max-width:100%;display:block}
         if(!confirm("تحذفي «" + p.name + "» من المتجر؟")) return;
         sbCall("products?id=eq." + encodeURIComponent(p.id), { method: "DELETE" })
           .then(function(){ toast("اتحذف"); loadProducts(); })
-          .catch(function(e){ alert("مش قادر أحذف: " + e.message); });
+          .catch(function(e){ console.error("[nona] product delete failed", e); alert("مش قادر أحذف المنتج دلوقتي. جرّبي تاني."); });
       });
       tools.appendChild(edit); tools.appendChild(del);
       row.appendChild(th); row.appendChild(main); row.appendChild(tools);
@@ -709,7 +715,7 @@ img{max-width:100%;display:block}
       ? sbCall("products?id=eq." + encodeURIComponent(editing.id), { method: "PATCH", body: JSON.stringify(doc) })
       : sbCall("products", { method: "POST", body: JSON.stringify(doc) });
     req.then(function(){ toast(editing ? "اتحفظ التعديل" : "اتضاف المنتج للمتجر"); closeProdForm(); loadProducts(); })
-      .catch(function(e){ alert("مش قادر أحفظ في Supabase: " + e.message); })
+      .catch(function(e){ console.error("[nona] product save failed", e); alert("مش قادر أحفظ المنتج دلوقتي. اتأكدي من النت وجرّبي تاني."); })
       .then(function(){ $("saveProd").disabled = false; });
   });
   $("clearSamples").addEventListener("click", function(){
@@ -719,18 +725,32 @@ img{max-width:100%;display:block}
     var ids = list.map(function(p){ return p.id; }).join(",");
     sbCall("products?id=in.(" + ids + ")", { method: "DELETE" })
       .then(function(){ toast("اتحذفت المنتجات التجريبية"); loadProducts(); })
-      .catch(function(e){ alert("مش قادر: " + e.message); });
+      .catch(function(e){ console.error("[nona] sample cleanup failed", e); alert("مش قادر أحذف المنتجات التجريبية دلوقتي. جرّبي تاني."); });
   });
 
   /* ---------- customers ---------- */
+  var custLimit = 50, custTotalCount = null, custWeekCount = null;
+  function loadCustomerCounts(){
+    var week = Date.now() - 7*86400000;
+    var col = db.collection("customers");
+    var p1 = col.count ? col.count().get().then(function(s){ custTotalCount = s.data().count; }).catch(function(){}) : Promise.resolve();
+    var p2 = col.where("createdAt", ">", week).count ? col.where("createdAt", ">", week).count().get().then(function(s){ custWeekCount = s.data().count; }).catch(function(){}) : Promise.resolve();
+    return Promise.all([p1, p2]).then(function(){ renderCustomerCounts(); });
+  }
+  function renderCustomerCounts(){
+    if(custTotalCount !== null) $("cTotal").textContent = custTotalCount;
+    if(custWeekCount !== null) $("cNew").textContent = custWeekCount;
+  }
   function loadCustomers(){
-    db.collection("customers").get().then(function(snap){
+    loadCustomerCounts();
+    db.collection("customers").limit(custLimit).get().then(function(snap){
       customers = [];
       snap.forEach(function(doc){
         var d = doc.data() || {};
         d.id = doc.id;
         customers.push(d);
       });
+      $("moreCustomers").hidden = snap.size < custLimit;
       customers.sort(function(a,b){ return (Number(b.createdAt)||0) - (Number(a.createdAt)||0); });
       renderCustomers();
     }).catch(function(e){
@@ -811,7 +831,7 @@ img{max-width:100%;display:block}
         if(!confirm("تحذفي قسم «" + c.name + "»؟ المنتجات اللي فيه هتفضل موجودة بدون قسم.")) return;
         cats = cats.filter(function(x){ return x.id !== c.id; });
         saveSettings().then(function(){ renderSettings(); fillCatSelect(); toast("اتحذف القسم"); })
-          .catch(function(e){ alert("مش قادر: " + ((e && e.code) || "")); });
+          .catch(function(e){ console.error("[nona] category delete failed", e); alert("مش قادر أحذف القسم دلوقتي. جرّبي تاني."); });
       });
       row.appendChild(main); row.appendChild(del); box.appendChild(row);
     });
@@ -823,14 +843,14 @@ img{max-width:100%;display:block}
     if(wa && wa.length < 10){ toast("رقم الواتساب لازم يبقى بكود الدولة"); return; }
     brand = { name: name, tagline: tag, whatsapp: wa || brand.whatsapp };
     saveSettings().then(function(){ toast("اتحفظت بيانات البراند"); renderSettings(); })
-      .catch(function(e){ alert("مش قادر أحفظ: " + ((e && e.code) || "")); });
+      .catch(function(e){ console.error("[nona] brand save failed", e); alert("مش قادر أحفظ البيانات دلوقتي. جرّبي تاني."); });
   });
   $("addCat").addEventListener("click", function(){
     var v = $("newCat").value.trim(); if(!v){ toast("اكتبي اسم القسم"); return; }
     var id = "c" + Date.now().toString(36);
     cats = cats.concat([{ id: id, name: v }]);
     saveSettings().then(function(){ $("newCat").value = ""; renderSettings(); fillCatSelect(); toast("اتضاف القسم"); })
-      .catch(function(e){ alert("مش قادر: " + ((e && e.code) || "")); });
+      .catch(function(e){ console.error("[nona] category delete failed", e); alert("مش قادر أحذف القسم دلوقتي. جرّبي تاني."); });
   });
 
   renderSizeChips();

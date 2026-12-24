@@ -184,6 +184,9 @@ img{max-width:100%;display:block}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
 @media (max-width:430px){.who{grid-template-columns:1fr}}
 .hintline{font-size:11.5px;color:var(--ink-3);text-align:center;margin:8px 0 0;line-height:1.5}
+.order-status{font-size:12px;text-align:center;margin:8px 0 0;min-height:16px;line-height:1.5}
+.order-status.ok{color:var(--green)}
+.order-status.err{color:#b4483f}
 .toast{position:fixed;bottom:96px;inset-inline:0;margin:0 auto;width:max-content;max-width:88vw;background:var(--ink);
   color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;transform:translateY(8px);
   transition:.2s;z-index:80;pointer-events:none;text-align:center}
@@ -290,6 +293,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
         <div class="fld"><label for="cPhone">رقم الموبايل</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
       </div>
       <button class="btn btn-rose btn-block" id="orderWa" type="button">أكملي الطلب على واتساب</button>
+      <p class="order-status" id="orderStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn-ghost btn-block" id="retryOrder" type="button" hidden>حاولي تاني</button>
       <p class="hintline">الطلب بيتسجل في حسابك وبيوصل للمحل على واتساب.</p>
     </div>
   </div>
@@ -635,6 +640,13 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   $("signOutBtn").addEventListener("click", function(){
     if(!auth) return;
     state.cart = []; saveCart();
+    try {
+      localStorage.removeItem(THEME_KEY);
+      localStorage.removeItem(WHO_KEY);
+      localStorage.removeItem(LAST_KEY);
+    } catch(e){}
+    state.theme = "rose"; setTheme("rose");
+    $("cName").value = ""; $("cPhone").value = "";
     auth.signOut().then(function(){ $("acctMenu").hidden = true; });
   });
 
@@ -683,6 +695,13 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   $("cartSheet").addEventListener("click", function(e){ if(e.target === $("cartSheet")) $("cartSheet").hidden = true; });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ $("cartSheet").hidden = true; $("acctMenu").hidden = true; } });
 
+  function setOrderStatus(text, isErr, showRetry){
+    var el = $("orderStatus");
+    el.textContent = text || "";
+    el.className = "order-status" + (isErr ? " err" : " ok");
+    $("retryOrder").hidden = !showRetry;
+  }
+
   $("orderWa").addEventListener("click", function(){
     if(!state.cart.length) return;
     if(!waNumber()){ toast("رقم واتساب المحل مش متظبط لسه"); return; }
@@ -691,12 +710,32 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     saveWho({ name: nm, phone: ph });
     if(state.profile) saveProfile({ name: nm, phone: ph });
     var sig = cartSig();
-    if(!recentlySubmitted(sig)){
-      saveOrder();
-      try { localStorage.setItem(LAST_KEY, JSON.stringify({ sig: sig, at: Date.now() })); } catch(e){}
+    var msg = orderMessage();
+    // الواتساب بيفتح الأول عشان المتصفح ميمنعش النافذة
+    window.open(waLink(msg), "_blank", "noopener");
+    if(recentlySubmitted(sig)){
+      setOrderStatus("الطلب ده اتبعت خلاص من الجهاز ده.", false, false);
+      return;
     }
-    window.open(waLink(orderMessage()), "_blank", "noopener");
-    toast("الطلب اتسجل، كملي على واتساب");
+    var btn = $("orderWa");
+    btn.disabled = true;
+    setOrderStatus("بنسجل الطلب…", false, false);
+    saveOrder().then(function(id){
+      btn.disabled = false;
+      if(id){
+        try { localStorage.setItem(LAST_KEY, JSON.stringify({ sig: sig, at: Date.now() })); } catch(e){}
+        setOrderStatus("الطلب اتسجل واتبعت على واتساب.", false, false);
+        toast("الطلب اتسجل، كملي على واتساب");
+      } else {
+        setOrderStatus("رسالة الواتساب اتبعتت، بس الطلب مش اتسجل عند المحل. دوسي «حاولي تاني» عشان يتسجل.", true, true);
+      }
+    });
+  });
+
+  $("retryOrder").addEventListener("click", function(){
+    if(!state.cart.length) return;
+    $("retryOrder").hidden = true;
+    $("orderWa").click();
   });
 
   /* ---------- boot ---------- */
