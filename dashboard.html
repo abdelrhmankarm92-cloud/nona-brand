@@ -668,7 +668,9 @@ img{max-width:100%;display:block}
   }
   function renderSizeChips(){
     var box = $("sizeChips"); box.innerHTML = "";
-    ALL_SIZES.forEach(function(s){
+    var list = ALL_SIZES.slice();
+    chosenSizes.forEach(function(s){ if(list.indexOf(s) === -1) list.push(s); });
+    list.forEach(function(s){
       var b = document.createElement("button");
       b.type = "button"; b.className = "sz"; b.textContent = s;
       b.setAttribute("aria-pressed", String(chosenSizes.indexOf(s) > -1));

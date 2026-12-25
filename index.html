@@ -448,7 +448,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
           pics.forEach(function(_, i){ var d = document.createElement("i"); if(!i) d.className = "on"; dots.appendChild(d); marks.push(d); });
           thumb.appendChild(dots);
           gal.addEventListener("scroll", function(){
-            var k = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
+            var k = Math.round(Math.abs(gal.scrollLeft) / Math.max(1, gal.clientWidth));
+            if(k < 0) k = 0; if(k > marks.length - 1) k = marks.length - 1;
             marks.forEach(function(d, i){ d.className = i === k ? "on" : ""; });
           }, { passive: true });
         }
