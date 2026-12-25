@@ -1,5 +1,5 @@
 /* نونا براند — service worker */
-var CACHE = "nona-brand-v5";
+var CACHE = "nona-brand-v6";
 var ASSETS = ["./", "./index.html", "./dashboard.html", "./fb-config.js", "./manifest.json",
               "./logo.jpg", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function(e){

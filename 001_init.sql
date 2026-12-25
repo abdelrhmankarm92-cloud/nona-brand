@@ -44,18 +44,3 @@ create policy products_owner_delete on public.products for delete
 grant select on public.products to anon;
 grant select, insert, update, delete on public.products to anon;
 grant select, insert, update, delete on public.products to authenticated;
-
--- عينة واحدة من كل نوع عشان المتجر ميبقاش فاضي (بتتشال من اللوحة)
-insert into public.products (name, price, cat, description, sizes, sample, sort)
-select * from (values
- ('عباية كريمي', 950::numeric, 'abayas', 'كريب خفيف، تفصيل واسع، أكمام طويلة', '{S,M,L,XL}'::text[], true, 1),
- ('عباية زيتي', 1100::numeric, 'abayas', 'قماش سادة مع تطريز بسيط على الصدر', '{M,L,XL}'::text[], true, 2),
- ('فستان بليسيه', 1250::numeric, 'dresses', 'بليسيه ناعم بحزام رفيع، طول تحت الركبة', '{S,M,L}'::text[], true, 3),
- ('فستان ساتان', 1400::numeric, 'dresses', 'ساتان مطفي بلون الورد الهادي', '{S,M,L,XL}'::text[], true, 4),
- ('جاكيت طويل', 1600::numeric, 'jackets', 'جاكيت صوف خفيف، مناسب للبرد', '{M,L}'::text[], true, 5),
- ('جاكيت بليزر', 1350::numeric, 'jackets', 'بليزر محتشم بقصة مستقيمة', '{S,M,L}'::text[], true, 6),
- ('تنورة ماكسي', 750::numeric, 'skirts', 'تنورة واسعة بخصر مطاط، قماش متدفق', '{S,M,L,XL}'::text[], true, 7),
- ('طرحة حرير', 480::numeric, 'scarves', 'حرير طبيعي، أطراف مشغولة يدويًا', '{}'::text[], true, 8),
- ('طرحة شيفون', 320::numeric, 'scarves', 'شيفون خفيف بلون الكريمي', '{}'::text[], true, 9)
-) as v(name, price, cat, description, sizes, sample, sort)
-where not exists (select 1 from public.products);

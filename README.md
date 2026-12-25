@@ -13,7 +13,7 @@
 - `dashboard.html` — لوحة المالكة: الطلبات، المنتجات (رفع/تعديل/حذف)، العملاء، الإعدادات.
 - `fb-config.js` — مفاتيح Firebase العامة وإعدادات Supabase (publishable key بس).
 - `firestore.rules` — القواعد المنشورة فعليًا على المشروع. أي تعديل هنا لازم يتنشر من Firebase Console.
-- `001_init.sql` — سكيما Supabase كاملة (جدول + RLS + سياسات + grants + عينات). تشغيلها في SQL Editor تعيد بناء الجدول من الصفر.
+- `001_init.sql` — سكيما Supabase كاملة (جدول + RLS + سياسات + grants). مفيش منتجات تجريبية جواها: الجدول بيبدأ فاضي.
 - `sw.js` — service worker (cache: `nona-brand-v5`).
 - `backup-README.md` + `export-products.sh` + `firestore-export-console.js` — النسخ الاحتياطي الأسبوعي.
 

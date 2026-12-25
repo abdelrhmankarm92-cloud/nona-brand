@@ -49,6 +49,11 @@ img{max-width:100%;display:block}
   font-weight:700;font-size:15px;box-shadow:0 8px 18px rgba(193,133,138,.28)}
 .primary:disabled{opacity:.55}
 .link{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--rose-deep);text-decoration:underline;text-underline-offset:3px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:500;font-family:inherit}
+.gbtn svg{width:18px;height:18px}
+.or{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--ink-3);font-size:12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .msg{margin:10px 0 0;font-size:12.5px;min-height:17px}
 .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
 .setup{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px;text-align:right}
@@ -130,7 +135,8 @@ img{max-width:100%;display:block}
 .photo-drop:active{border-color:var(--rose)}
 .photo-drop .pd-t{font-size:13px;color:var(--ink-2)}
 .photo-drop .pd-s{font-size:11px;color:var(--ink-3);margin-top:2px}
-.photo-prev{position:relative;display:inline-block;margin-top:8px}
+.photo-prevs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+.photo-prev{position:relative;display:inline-block}
 .photo-prev img{width:110px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .photo-prev button{position:absolute;top:-6px;inset-inline-start:-6px;background:#fff;border:1px solid var(--line);
   border-radius:999px;width:24px;height:24px;font-size:12px;line-height:1}
@@ -179,6 +185,11 @@ img{max-width:100%;display:block}
       <button class="primary" type="submit" id="loginBtn">دخول</button>
       <p class="msg" id="loginMsg"></p>
     </form>
+    <div class="or">أو</div>
+    <button class="gbtn" id="googleLogin" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v7.8h12.5c-.3 2.1-1.7 5.2-4.8 7.3l7.6 5.9c4.5-4.2 6.8-10.3 6.8-16.9z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      <span>الدخول بحساب جوجل</span>
+    </button>
     <button class="link" id="forgot" type="button">نسيتِ كلمة السر؟</button>
     <div class="setup" id="setupBox" hidden>
       <h2>أول مرة: إنشاء حساب المالك</h2>
@@ -245,15 +256,15 @@ img{max-width:100%;display:block}
         <div class="fld">
           <label>صورة المنتج</label>
           <div class="photo-drop" id="photoDrop">
-            <div class="pd-t">دوسي هنا تختاري صورة من الموبايل</div>
-            <div class="pd-s">بتتصغّر لوحدها وتترفع مع المنتج</div>
-            <div class="photo-prev" id="photoPrev" hidden><img id="photoPrevImg" alt=""><button type="button" id="photoClear" aria-label="شيل الصورة">✕</button></div>
+            <div class="pd-t">دوسي هنا تختاري صور من الموبايل</div>
+            <div class="pd-s">تقدري تختاري أكتر من صورة — بتتصغّر لوحدها وتترفع مع المنتج</div>
+            <div class="photo-prevs" id="photoPrevs" hidden></div>
           </div>
-          <input id="pPhoto" type="file" accept="image/*" hidden>
+          <input id="pPhoto" type="file" accept="image/*" multiple hidden>
         </div>
         <div class="formgrid">
           <div class="fld"><label for="pName">اسم المنتج</label><input id="pName" type="text" placeholder="مثال: عباية كريمي"></div>
-          <div class="fld"><label for="pPrice">السعر بالجنيه</label><input id="pPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="950"></div>
+          <div class="fld"><label for="pPrice">السعر بالجنيه (سيبيه فاضي لو السعر عند الطلب)</label><input id="pPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="950"></div>
         </div>
         <div class="fld"><label for="pCat">القسم</label><select id="pCat"></select></div>
         <div class="fld">
@@ -272,7 +283,6 @@ img{max-width:100%;display:block}
       <section class="card">
         <h3>منتجات المتجر</h3>
         <div id="prodList"></div>
-        <div class="row2" id="sampleTools" hidden><button class="btn-plain" id="clearSamples" type="button">حذف كل المنتجات التجريبية</button></div>
       </section>
     </section>
 
@@ -326,11 +336,24 @@ img{max-width:100%;display:block}
   var THEME_NAMES = { rose: "وردي", lilac: "ليلكي", peach: "خوخي", mint: "نعناعي" };
   var orders = [], products = [], customers = [], cats = [], brand = {};
   var filter = "all", db = null, auth = null;
-  var editing = null, pendingImg = "", chosenSizes = [];
+  var editing = null, pendingImgs = [], chosenSizes = [];
   var ALL_SIZES = ["S","M","L","XL","XXL"];
   var OWNER_UID = "ITVswdVZDShm7LrMUw1PQWfGJ3A2";
 
   function money(n){ return new Intl.NumberFormat("en-US").format(Math.round(Number(n)||0)) + " ج.م"; }
+  function imgsOf(p){
+    var v = p && p.img ? String(p.img) : "";
+    if(!v) return [];
+    if(v.charAt(0) === "["){
+      try { var a = JSON.parse(v); return Array.isArray(a) ? a.filter(function(x){ return typeof x === "string" && x; }) : [v]; }
+      catch(e){ return [v]; }
+    }
+    return [v];
+  }
+  function encodeImgs(list){
+    if(!list || !list.length) return "";
+    return list.length === 1 ? list[0] : JSON.stringify(list);
+  }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function dayKey(d){ return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
@@ -420,6 +443,13 @@ img{max-width:100%;display:block}
     auth.signInWithEmailAndPassword(email, pass).then(function(){ setMsg("loginMsg", ""); $("pass").value = ""; })
       .catch(function(err){ setMsg("loginMsg", authError(err), "err"); })
       .then(function(){ $("loginBtn").disabled = false; });
+  });
+  $("googleLogin").addEventListener("click", function(){
+    if(!auth) return;
+    var provider = new firebase.auth.GoogleAuthProvider();
+    setMsg("loginMsg", "بيفتح جوجل…");
+    auth.signInWithPopup(provider).then(function(){ setMsg("loginMsg", ""); })
+      .catch(function(err){ setMsg("loginMsg", authError(err), "err"); });
   });
   $("forgot").addEventListener("click", function(){
     if(!auth) return;
@@ -604,17 +634,17 @@ img{max-width:100%;display:block}
   function renderProducts(){
     var box = $("prodList"); box.innerHTML = "";
     $("prodCount").textContent = products.length ? products.length + " منتج" : "";
-    $("sampleTools").hidden = !products.some(function(p){ return p.sample; });
-    if(!products.length){ box.innerHTML = '<p class="empty">مفيش منتجات لسه. اضغطي «+ منتج جديد».</p>'; return; }
+    if(!products.length){ box.innerHTML = '<p class="empty">المتجر فاضي وجاهز. اضغطي «+ منتج جديد» وتضيفي أول منتج: صورة واسم وسعر، وهيبان في المتجر على طول.</p>'; return; }
     products.forEach(function(p){
       var row = document.createElement("div"); row.className = "prod";
       var th = document.createElement("div"); th.className = "pth";
-      if(p.img){ var im = document.createElement("img"); im.src = p.img; im.alt = ""; th.appendChild(im); } else { th.textContent = "بدون صورة"; }
+      var firstImg = imgsOf(p)[0];
+      if(firstImg){ var im = document.createElement("img"); im.src = firstImg; im.alt = ""; th.appendChild(im); } else { th.textContent = "بدون صورة"; }
       var main = document.createElement("div"); main.className = "pmain";
       var b = document.createElement("b"); b.textContent = p.name;
       var s = document.createElement("small");
-      s.textContent = money(p.price) + (catName(p.cat) ? " · " + catName(p.cat) : "") +
-        ((p.sizes && p.sizes.length) ? " · " + p.sizes.join("/") : "") + (p.sample ? " · تجريبي" : "");
+      s.textContent = (Number(p.price) > 0 ? money(p.price) : "السعر عند الطلب") + (catName(p.cat) ? " · " + catName(p.cat) : "") +
+        ((p.sizes && p.sizes.length) ? " · " + p.sizes.join("/") : "");
       main.appendChild(b); main.appendChild(s);
       var tools = document.createElement("div"); tools.className = "ptools";
       var edit = document.createElement("button"); edit.className = "mini"; edit.type = "button"; edit.textContent = "تعديل";
@@ -652,7 +682,7 @@ img{max-width:100%;display:block}
   }
   function openProdForm(p){
     editing = p || null;
-    pendingImg = p && p.img ? p.img : "";
+    pendingImgs = imgsOf(p);
     chosenSizes = p && p.sizes ? p.sizes.slice() : [];
     $("prodFormTitle").textContent = p ? ("تعديل: " + p.name) : "منتج جديد";
     $("pName").value = p ? p.name : "";
@@ -662,24 +692,40 @@ img{max-width:100%;display:block}
     $("pPhoto").value = "";
     fillCatSelect();
     if(p && p.cat) $("pCat").value = p.cat;
-    renderSizeChips(); renderPhotoPrev();
+    renderSizeChips(); renderPhotoPrevs();
     $("prodForm").hidden = false;
     $("prodForm").scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  function closeProdForm(){ $("prodForm").hidden = true; editing = null; pendingImg = ""; chosenSizes = []; }
-  function renderPhotoPrev(){
-    if(!pendingImg){ $("photoPrev").hidden = true; $("photoPrevImg").removeAttribute("src"); return; }
-    $("photoPrevImg").src = pendingImg; $("photoPrev").hidden = false;
+  function closeProdForm(){ $("prodForm").hidden = true; editing = null; pendingImgs = []; chosenSizes = []; }
+  function renderPhotoPrevs(){
+    var box = $("photoPrevs"); box.innerHTML = "";
+    if(!pendingImgs.length){ box.hidden = true; return; }
+    pendingImgs.forEach(function(src, i){
+      var wrap = document.createElement("div"); wrap.className = "photo-prev";
+      var im = document.createElement("img"); im.src = src; im.alt = "";
+      var x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "شيل الصورة");
+      x.addEventListener("click", function(e){ e.stopPropagation(); pendingImgs.splice(i,1); renderPhotoPrevs(); });
+      wrap.appendChild(im); wrap.appendChild(x); box.appendChild(wrap);
+    });
+    box.hidden = false;
   }
   $("newProd").addEventListener("click", function(){ openProdForm(null); });
   $("cancelProd").addEventListener("click", closeProdForm);
-  $("photoDrop").addEventListener("click", function(e){ if(e.target.closest("#photoClear")) return; $("pPhoto").click(); });
-  $("photoClear").addEventListener("click", function(e){ e.stopPropagation(); pendingImg = ""; $("pPhoto").value = ""; renderPhotoPrev(); });
+  $("photoDrop").addEventListener("click", function(e){ if(e.target.closest(".photo-prev")) return; $("pPhoto").click(); });
   $("pPhoto").addEventListener("change", function(e){
-    var f = e.target.files && e.target.files[0]; if(!f) return;
-    $("prodFormHint").textContent = "بصغّر الصورة…";
-    compressImage(f, function(url){ pendingImg = url; renderPhotoPrev(); $("prodFormHint").textContent = ""; },
-      function(){ $("prodFormHint").textContent = "الصورة مش راضية تتحمّل، جربي صورة تانية."; });
+    var files = Array.prototype.slice.call((e.target.files || [])).slice(0, 6);
+    if(!files.length) return;
+    $("prodFormHint").textContent = "بصغّر الصور…";
+    var i = 0, failed = 0;
+    (function next(){
+      if(i >= files.length){
+        $("prodFormHint").textContent = failed ? "بعض الصور مش راضية تتحمّل، جربي صور تانية." : "";
+        $("pPhoto").value = ""; renderPhotoPrevs(); return;
+      }
+      var f = files[i++];
+      compressImage(f, function(url){ pendingImgs.push(url); next(); },
+        function(){ failed++; next(); });
+    })();
   });
   function compressImage(file, ok, fail){
     var reader = new FileReader();
@@ -702,14 +748,14 @@ img{max-width:100%;display:block}
     reader.readAsDataURL(file);
   }
   $("saveProd").addEventListener("click", function(){
-    var name = $("pName").value.trim(), price = Number($("pPrice").value);
+    var name = $("pName").value.trim(), priceRaw = $("pPrice").value.trim(), price = priceRaw === "" ? 0 : Number(priceRaw);
     if(!name){ toast("اكتبي اسم المنتج"); $("pName").focus(); return; }
-    if(!price || price <= 0){ toast("اكتبي سعر صحيح"); $("pPrice").focus(); return; }
+    if(isNaN(price) || price < 0){ toast("السعر لازم يكون رقم، أو سيبيه فاضي"); $("pPrice").focus(); return; }
     var extra = $("pSizes").value.split(/[,،]/).map(function(s){ return s.trim(); }).filter(Boolean);
     var sizes = chosenSizes.slice();
     extra.forEach(function(s){ if(sizes.indexOf(s) === -1) sizes.push(s); });
     var doc = { name: name, price: price, cat: $("pCat").value || "", description: $("pDesc").value.trim(),
-                sizes: sizes, img: pendingImg || "", sample: false, sort: editing ? (Number(editing.sort)||0) : Date.now() % 100000 };
+                sizes: sizes, img: encodeImgs(pendingImgs), sample: false, sort: editing ? (Number(editing.sort)||0) : Date.now() % 100000 };
     $("saveProd").disabled = true;
     var req = editing
       ? sbCall("products?id=eq." + encodeURIComponent(editing.id), { method: "PATCH", body: JSON.stringify(doc) })
@@ -717,15 +763,6 @@ img{max-width:100%;display:block}
     req.then(function(){ toast(editing ? "اتحفظ التعديل" : "اتضاف المنتج للمتجر"); closeProdForm(); loadProducts(); })
       .catch(function(e){ console.error("[nona] product save failed", e); alert("مش قادر أحفظ المنتج دلوقتي. اتأكدي من النت وجرّبي تاني."); })
       .then(function(){ $("saveProd").disabled = false; });
-  });
-  $("clearSamples").addEventListener("click", function(){
-    var list = products.filter(function(p){ return p.sample; });
-    if(!list.length) return;
-    if(!confirm("هحذف " + list.length + " منتج تجريبي. المنتجات الحقيقية مش هتتأثر. تكمل؟")) return;
-    var ids = list.map(function(p){ return p.id; }).join(",");
-    sbCall("products?id=in.(" + ids + ")", { method: "DELETE" })
-      .then(function(){ toast("اتحذفت المنتجات التجريبية"); loadProducts(); })
-      .catch(function(e){ console.error("[nona] sample cleanup failed", e); alert("مش قادر أحذف المنتجات التجريبية دلوقتي. جرّبي تاني."); });
   });
 
   /* ---------- customers ---------- */

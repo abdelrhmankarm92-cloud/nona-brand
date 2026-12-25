@@ -133,6 +133,13 @@ img{max-width:100%;display:block}
 @media (hover:hover){.card:hover{box-shadow:var(--shadow-m);transform:translateY(-2px)}}
 .thumb{position:relative;aspect-ratio:3/4;background:linear-gradient(165deg,var(--hero-b),var(--rose-soft));overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .gal{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.thumb .gal::-webkit-scrollbar{display:none}
+.thumb .gal img{flex:0 0 100%;height:100%;scroll-snap-align:center}
+.thumb .dots{position:absolute;bottom:7px;left:0;right:0;display:flex;gap:4px;justify-content:center;pointer-events:none}
+.thumb .dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.62);box-shadow:0 0 0 1px rgba(90,60,60,.18)}
+.thumb .dots i.on{background:#fff}
 .thumb .ph{position:absolute;inset:0;display:grid;place-items:center}
 .thumb .ph svg{width:52%;height:52%;opacity:.42}
 .tag{position:absolute;top:8px;inset-inline-start:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);
@@ -268,7 +275,6 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     <div class="sec-head"><h2 id="gridTitle">كل المنتجات</h2><span id="gridCount"></span></div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="gridEmpty" hidden>مفيش منتجات في القسم ده لسه.</p>
-    <p class="note" id="sampleNote" hidden>المنتجات اللي عليها علامة «عينة» نماذج توضيحية، ومش منتجات حقيقية. أول ما صاحبة المحل تضيف منتجاتها الحقيقية من لوحة الإدارة هتظهر هنا مكانها.</p>
   </main>
 
   <footer>
@@ -323,17 +329,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     { id: "abayas", name: "عبايات" }, { id: "dresses", name: "فساتين" },
     { id: "jackets", name: "جاكيتات" }, { id: "skirts", name: "تنانير" }, { id: "scarves", name: "طرح" }
   ];
-  var FALLBACK = [
-    { id: "s1", name: "عباية كريمي", description: "كريب خفيف، تفصيل واسع، أكمام طويلة", price: 950, sizes: ["S","M","L","XL"], cat: "abayas", img: "", sample: true },
-    { id: "s2", name: "عباية زيتي", description: "قماش سادة مع تطريز بسيط على الصدر", price: 1100, sizes: ["M","L","XL"], cat: "abayas", img: "", sample: true },
-    { id: "s3", name: "فستان بليسيه", description: "بليسيه ناعم بحزام رفيع، طول تحت الركبة", price: 1250, sizes: ["S","M","L"], cat: "dresses", img: "", sample: true },
-    { id: "s4", name: "فستان ساتان", description: "ساتان مطفي بلون الورد الهادي", price: 1400, sizes: ["S","M","L","XL"], cat: "dresses", img: "", sample: true },
-    { id: "s5", name: "جاكيت طويل", description: "جاكيت صوف خفيف، مناسب للبرد", price: 1600, sizes: ["M","L"], cat: "jackets", img: "", sample: true },
-    { id: "s6", name: "جاكيت بليزر", description: "بليزر محتشم بقصة مستقيمة", price: 1350, sizes: ["S","M","L"], cat: "jackets", img: "", sample: true },
-    { id: "s7", name: "تنورة ماكسي", description: "تنورة واسعة بخصر مطاط، قماش متدفق", price: 750, sizes: ["S","M","L","XL"], cat: "skirts", img: "", sample: true },
-    { id: "s8", name: "طرحة حرير", description: "حرير طبيعي، أطراف مشغولة يدويًا", price: 480, sizes: [], cat: "scarves", img: "", sample: true },
-    { id: "s9", name: "طرحة شيفون", description: "شيفون خفيف بلون الكريمي", price: 320, sizes: [], cat: "scarves", img: "", sample: true }
-  ];
+  /* مفيش بيانات تجريبية: المتجر بيعرض اللي في قاعدة البيانات بس */
+  var FALLBACK = [];
 
   var state = {
     user: null, profile: null, theme: localStorage.getItem(THEME_KEY) || "rose",
@@ -391,6 +388,17 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   function waNumber(){ return String(state.brand.whatsapp || "").replace(/[^0-9]/g, ""); }
   function waLink(t){ return "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(t); }
   function productById(id){ return state.products.filter(function(p){ return p.id === id; })[0]; }
+  function hasPrice(p){ return Number(p && p.price) > 0; }
+  function priceText(p){ return hasPrice(p) ? money(p.price) : "السعر عند الطلب"; }
+  function imgsOf(p){
+    var v = p && p.img ? String(p.img) : "";
+    if(!v) return [];
+    if(v.charAt(0) === "["){
+      try { var a = JSON.parse(v); return Array.isArray(a) ? a.filter(function(x){ return typeof x === "string" && x; }) : [v]; }
+      catch(e){ return [v]; }
+    }
+    return [v];
+  }
 
   function renderBrand(){
     document.title = state.brand.name || "نونا براند";
@@ -419,14 +427,31 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     $("gridTitle").textContent = title;
     $("gridCount").textContent = items.length ? items.length + " منتج" : "";
     $("gridEmpty").hidden = items.length > 0;
-    $("sampleNote").hidden = !state.products.some(function(p){ return p.sample; });
+    $("gridEmpty").textContent = state.products.length
+      ? "مفيش منتجات في القسم ده لسه."
+      : "لسه مفيش منتجات معروضة. أول ما تنزل المجموعة هتلاقيها هنا.";
 
     items.forEach(function(p){
       var card = document.createElement("article"); card.className = "card";
       var thumb = document.createElement("div"); thumb.className = "thumb";
-      if(p.img){
-        var im = document.createElement("img"); im.src = p.img; im.alt = p.name; im.loading = "lazy"; im.decoding = "async";
-        thumb.appendChild(im);
+      var pics = imgsOf(p);
+      if(pics.length){
+        var gal = document.createElement("div"); gal.className = "gal";
+        pics.forEach(function(src){
+          var im = document.createElement("img"); im.src = src; im.alt = p.name; im.loading = "lazy"; im.decoding = "async";
+          gal.appendChild(im);
+        });
+        thumb.appendChild(gal);
+        if(pics.length > 1){
+          var dots = document.createElement("div"); dots.className = "dots";
+          var marks = [];
+          pics.forEach(function(_, i){ var d = document.createElement("i"); if(!i) d.className = "on"; dots.appendChild(d); marks.push(d); });
+          thumb.appendChild(dots);
+          gal.addEventListener("scroll", function(){
+            var k = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
+            marks.forEach(function(d, i){ d.className = i === k ? "on" : ""; });
+          }, { passive: true });
+        }
       } else { var ph = document.createElement("div"); ph.className = "ph"; ph.innerHTML = PLACEHOLDER; thumb.appendChild(ph); }
       if(p.sample){ var t = document.createElement("span"); t.className = "tag"; t.textContent = "عينة"; thumb.appendChild(t); }
 
@@ -453,7 +478,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 
       var foot = document.createElement("div"); foot.className = "pfoot";
       var price = document.createElement("span"); price.className = "price";
-      price.innerHTML = money(p.price).replace(" ج.م", " <small>ج.م</small>");
+      if(hasPrice(p)) price.innerHTML = money(p.price).replace(" ج.م", " <small>ج.م</small>");
+      else price.textContent = "السعر عند الطلب";
       var add = document.createElement("button");
       add.type = "button"; add.className = "add"; add.textContent = "+";
       add.setAttribute("aria-label", "أضيفي " + p.name + " للسلة");
@@ -472,7 +498,13 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   function loadCart(){ try { var c = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return Array.isArray(c) ? c : []; } catch(e){ return []; } }
   function saveCart(){ try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch(e){} }
   function cartCount(){ return state.cart.reduce(function(n, l){ return n + (Number(l.qty)||0); }, 0); }
-  function cartTotal(){ return state.cart.reduce(function(s, l){ var p = productById(l.id); return s + (p ? Number(p.price) * (Number(l.qty)||0) : 0); }, 0); }
+  function cartTotal(){ return state.cart.reduce(function(s, l){ var p = productById(l.id); return s + (p && hasPrice(p) ? Number(p.price) * (Number(l.qty)||0) : 0); }, 0); }
+  function cartUnpriced(){ return state.cart.filter(function(l){ var p = productById(l.id); return p && !hasPrice(p); }).length; }
+  function totalLabel(){
+    var sum = cartTotal();
+    if(!cartUnpriced()) return money(sum);
+    return sum ? money(sum) + " + عند الطلب" : "السعر عند الطلب";
+  }
   function addToCart(id, size){
     var line = state.cart.filter(function(l){ return l.id === id && (l.size||"") === (size||""); })[0];
     if(line) line.qty = (Number(line.qty)||0) + 1; else state.cart.push({ id: id, size: size||"", qty: 1 });
@@ -488,8 +520,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     var n = cartCount();
     $("cartbar").hidden = n === 0;
     $("cartCount").textContent = n + " قطعة";
-    $("cartTotal").textContent = money(cartTotal());
-    $("sheetTotal").textContent = money(cartTotal());
+    $("cartTotal").textContent = totalLabel();
+    $("sheetTotal").textContent = totalLabel();
     var box = $("cartLines"); box.innerHTML = "";
     if(!state.cart.length){
       var e = document.createElement("p"); e.className = "empty"; e.textContent = "السلة فاضية، اختاري حاجة تعجبك الأول."; box.appendChild(e);
@@ -500,10 +532,11 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
       var p = productById(l.id); if(!p) return;
       var row = document.createElement("div"); row.className = "line";
       var th = document.createElement("div"); th.className = "lth";
-      if(p.img){ var im = document.createElement("img"); im.src = p.img; im.alt = ""; th.appendChild(im); } else { th.innerHTML = PLACEHOLDER; }
+      var firstPic = imgsOf(p)[0];
+      if(firstPic){ var im = document.createElement("img"); im.src = firstPic; im.alt = ""; th.appendChild(im); } else { th.innerHTML = PLACEHOLDER; }
       var main = document.createElement("div"); main.className = "lmain";
       var b = document.createElement("b"); b.textContent = p.name;
-      var s = document.createElement("small"); s.textContent = (l.size ? "مقاس " + l.size + " · " : "") + money(p.price);
+      var s = document.createElement("small"); s.textContent = (l.size ? "مقاس " + l.size + " · " : "") + priceText(p);
       main.appendChild(b); main.appendChild(s);
       var q = document.createElement("div"); q.className = "qty";
       var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label","أنقص");
@@ -657,13 +690,13 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
       var p = productById(l.id); if(!p) return;
       var part = "• " + p.name;
       if(l.size) part += " · مقاس " + l.size;
-      part += " · " + l.qty + " × " + money(p.price);
+      part += " · " + l.qty + " × " + priceText(p);
       lines.push(part);
     });
     var nm = $("cName").value.trim(), ph = $("cPhone").value.trim();
     if(nm) lines.push("الاسم: " + nm);
     if(ph) lines.push("الموبايل: " + ph);
-    lines.push("الإجمالي: " + money(cartTotal()));
+    lines.push("الإجمالي: " + totalLabel());
     return lines.join("\n");
   }
   function cartSig(){ return state.cart.map(function(l){ return l.id + "|" + (l.size||"") + "|" + l.qty; }).sort().join(",") + "#" + cartTotal(); }
