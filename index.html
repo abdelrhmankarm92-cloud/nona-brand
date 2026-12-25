@@ -505,6 +505,12 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     if(!cartUnpriced()) return money(sum);
     return sum ? money(sum) + " + عند الطلب" : "السعر عند الطلب";
   }
+  function pruneCart(){
+    if(!state.productsReady) return;
+    var before = state.cart.length;
+    state.cart = state.cart.filter(function(l){ return !!productById(l.id); });
+    if(state.cart.length !== before) saveCart();
+  }
   function addToCart(id, size){
     var line = state.cart.filter(function(l){ return l.id === id && (l.size||"") === (size||""); })[0];
     if(line) line.qty = (Number(line.qty)||0) + 1; else state.cart.push({ id: id, size: size||"", qty: 1 });
@@ -517,6 +523,7 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     saveCart(); renderCart();
   }
   function renderCart(){
+    pruneCart();
     var n = cartCount();
     $("cartbar").hidden = n === 0;
     $("cartCount").textContent = n + " قطعة";
@@ -821,6 +828,7 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   loadBrand();
   loadProducts().then(function(list){
     state.products = (list && list.length) ? list : FALLBACK;
+    state.productsReady = true;
     renderGrid(); renderCart();
   }).catch(function(){
     state.products = FALLBACK;

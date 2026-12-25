@@ -634,7 +634,7 @@ img{max-width:100%;display:block}
   function renderProducts(){
     var box = $("prodList"); box.innerHTML = "";
     $("prodCount").textContent = products.length ? products.length + " منتج" : "";
-    if(!products.length){ box.innerHTML = '<p class="empty">المتجر فاضي وجاهز. اضغطي «+ منتج جديد» وتضيفي أول منتج: صورة واسم وسعر، وهيبان في المتجر على طول.</p>'; return; }
+    if(!products.length){ box.innerHTML = '<p class="empty">المتجر فاضي وجاهز. اضغطي «+ منتج جديد» وتضيفي أول منتج: صور واسم، والسعر لو حابة — وهيبان في المتجر على طول.</p>'; return; }
     products.forEach(function(p){
       var row = document.createElement("div"); row.className = "prod";
       var th = document.createElement("div"); th.className = "pth";
