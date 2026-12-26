@@ -66,6 +66,9 @@ img{max-width:100%;display:block}
   box-shadow:var(--shadow-m)}
 .gate h1{margin:0;text-align:center;font-size:24px;font-weight:700}
 .gate .sub{margin:4px 0 16px;text-align:center;color:var(--ink-2);font-size:13px}
+.gate-reason{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:var(--rose-soft);
+  border:1px solid var(--rose);color:var(--ink);font-size:12.5px;line-height:1.6;text-align:center}
+.gate-back{display:block;margin:14px auto 0;font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 .seg{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:14px}
 .seg button{flex:1;padding:8px;border-radius:999px;font-size:13.5px;color:var(--ink-2)}
 .seg button.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:var(--shadow-s)}
@@ -209,7 +212,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   <div class="gate-card">
     <img class="gate-logo" src="logo.jpg" alt="نونا براند">
     <h1>نونا براند</h1>
-    <p class="sub">اعملي حسابك الأول عشان تشوفي المنتجات وتطلبيه</p>
+    <p class="sub" id="gateSub">سجّلي دخولك أو اعملي حساب عشان تضيفي للسلة وتكملي طلبك</p>
+    <p class="gate-reason" id="gateReason" hidden></p>
 
     <div id="authStep">
       <div class="seg">
@@ -243,6 +247,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
       <button class="btn btn-rose btn-block" type="button" id="themeSave">يلا نشوف المنتجات</button>
       <p class="msg" id="themeMsg"></p>
     </div>
+
+    <button class="gate-back" type="button" id="gateBack">رجوع للمتجر</button>
   </div>
 </div>
 
@@ -335,7 +341,8 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   var state = {
     user: null, profile: null, theme: localStorage.getItem(THEME_KEY) || "rose",
     brand: { name: "نونا براند", tagline: "عبايات وفساتين محتشمة بتفصيل هادي", whatsapp: "201284222879" },
-    cats: DEFAULT_CATS, products: [], cart: [], cat: "all", mode: "login", pendingUser: null
+    cats: DEFAULT_CATS, products: [], cart: [], cat: "all", mode: "login", pendingUser: null,
+    pendingAdd: null, gateReason: ""
   };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -485,6 +492,10 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
       add.type = "button"; add.className = "add"; add.textContent = "+";
       add.setAttribute("aria-label", "أضيفي " + p.name + " للسلة");
       add.addEventListener("click", function(){
+        if(!state.user){
+          needSignIn("عشان تضيفي «" + p.name + "» للسلة وتكملي طلبك، سجّلي دخولك أو اعملي حساب جديد.", { id: p.id, size: chosen });
+          return;
+        }
         addToCart(p.id, chosen);
         add.textContent = "✓"; add.setAttribute("data-added", "1");
         setTimeout(function(){ add.textContent = "+"; add.removeAttribute("data-added"); }, 1100);
@@ -596,14 +607,39 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     }).catch(function(e){ console.warn("[nona] profile save failed", e && e.code); });
   }
 
+  function needSignIn(reason, pending){
+    state.gateReason = reason || "";
+    if(pending) state.pendingAdd = pending;
+    $("gateReason").textContent = state.gateReason;
+    $("gateReason").hidden = !state.gateReason;
+    showGate("auth"); setMode("login");
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+  function clearGateReason(){
+    state.gateReason = "";
+    var el = $("gateReason"); if(el){ el.textContent = ""; el.hidden = true; }
+  }
+  function resumePending(){
+    var pa = state.pendingAdd; if(!pa) return;
+    state.pendingAdd = null;
+    addToCart(pa.id, pa.size);
+    var p = productById(pa.id);
+    toast(p ? ("اتضاف للسلة: " + p.name) : "اتضاف للسلة");
+    $("cartSheet").hidden = false;
+  }
+
   function showApp(){
     $("gateView").hidden = true; $("appView").hidden = false;
-    $("acctName").textContent = (state.profile && state.profile.name) || (state.user && state.user.email) || "حسابي";
+    clearGateReason();
+    $("acctName").textContent = state.user
+      ? ((state.profile && state.profile.name) || state.user.email || "حسابي")
+      : "دخول";
     $("acctEmail").textContent = (state.user && state.user.email) || "";
     var who = savedWho();
     $("cName").value = who.name || (state.profile && state.profile.name) || "";
     $("cPhone").value = who.phone || (state.profile && state.profile.phone) || "";
     renderBrand(); renderCats(); renderGrid(); renderCart(); renderThemes();
+    resumePending();
   }
   function showGate(step){
     $("appView").hidden = true; $("gateView").hidden = false;
@@ -674,7 +710,11 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
     });
   });
 
-  $("acctBtn").addEventListener("click", function(){ $("acctMenu").hidden = !$("acctMenu").hidden; });
+  $("acctBtn").addEventListener("click", function(){
+    if(!state.user){ needSignIn("سجّلي دخولك أو اعملي حساب عشان تكملي طلبك.", null); return; }
+    $("acctMenu").hidden = !$("acctMenu").hidden;
+  });
+  $("gateBack").addEventListener("click", function(){ state.pendingAdd = null; showApp(); });
   document.addEventListener("click", function(e){
     if(!$("acctMenu").hidden && !e.target.closest("#acctMenu") && !e.target.closest("#acctBtn")) $("acctMenu").hidden = true;
   });
@@ -745,6 +785,7 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 
   $("orderWa").addEventListener("click", function(){
     if(!state.cart.length) return;
+    if(!state.user){ needSignIn("عشان نسجّل طلبك في حسابك، سجّلي دخولك الأول.", null); return; }
     if(!waNumber()){ toast("رقم واتساب المحل مش متظبط لسه"); return; }
     var nm = $("cName").value.trim(), ph = $("cPhone").value.trim();
     if(!nm || !ph){ toast("اكتبي اسمك ورقمك الأول"); return; }
@@ -809,10 +850,13 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
   if(auth){
     auth.onAuthStateChanged(function(user){
       if(user){ afterSignIn(user); }
-      else { state.user = null; state.profile = null; showGate("auth"); setMode("login"); }
+      else {
+        // الزائرة بتشوف المتجر كله من غير حساب؛ الحساب مطلوب للسلة والطلب بس
+        state.user = null; state.profile = null; showApp();
+      }
     });
   } else {
-    showGate("auth");
+    showApp();
   }
 
   // بيانات البراند من Firestore (قراءة عامة) + المنتجات من Supabase
@@ -843,3 +887,4 @@ footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 </script>
 </body>
 </html>
+
